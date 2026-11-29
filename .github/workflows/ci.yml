@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      # Mesa EGL/GLES 3 (llvmpipe, surfaceless) for the gl test group; libavcodec for the decoder and feed tests.
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libegl1 libgles2 libegl-mesa0 libgbm1 libgl1-mesa-dri libavcodec60
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run build
+      # Protocol, config, frame slots, decoding and a feed against fake phones; no GPU, no phone.
+      - run: npm run test:pure
+      - run: npm run test:gl
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+      # The runner has no VAAPI/NVDEC: software must open, so this passes.
+      - run: node dist/video-source-node/probe-decoder.js
+      - run: npm pack --dry-run
