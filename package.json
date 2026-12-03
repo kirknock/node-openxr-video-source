@@ -1,6 +1,6 @@
 {
   "name": "@kirknock/node-openxr-video-source",
-  "version": "0.1.1",
+  "version": "0.3.7",
   "type": "module",
   "description": "Live phone camera feeds in a Node.js OpenXR scene: the xrcam protocol client (encrypted WebSocket, reconnects, pause/resume), H.264 decoding through the system's libavcodec (VAAPI, NVDEC or software, via koffi) in one worker per feed, and Babylon.js video panes drawn from NV12 in shared memory.",
   "license": "MIT",
@@ -78,8 +78,8 @@
   "devDependencies": {
     "@babylonjs/core": "9.33.2",
     "@babylonjs/loaders": "9.33.2",
-    "@kirknock/node-openxr-core": "^0.3.3",
-    "@kirknock/node-openxr-webgl": "^0.3.3",
+    "@kirknock/node-openxr-core": "^0.3.7",
+    "@kirknock/node-openxr-webgl": "^0.3.7",
     "@napi-rs/canvas": "1.0.11",
     "@types/node": "^24.0.0",
     "@types/webxr": "^0.5.14",
