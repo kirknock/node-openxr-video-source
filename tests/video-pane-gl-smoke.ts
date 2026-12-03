@@ -8,7 +8,8 @@
  *   - a stream rotation of 90 degrees turns the picture clockwise (and the pane takes its portrait aspect)
  *   - without a fresh picture the pane darkens the last one and shows its message ("Waiting for feed")
  */
-import { resolveProfile } from "@kirknock/node-openxr-core/profile.js";
+import { resolveProfile } from "@kirknock/node-openxr-core/config/profile.js";
+import { xrEnv, xrEnvDebug } from "@kirknock/node-openxr-core/config/config.js";
 import { createHeadlessGlesContext } from "@kirknock/node-openxr-webgl/gles-ffi.js";
 import { createWebGL2Context } from "@kirknock/node-openxr-webgl/webgl2-shim.js";
 import { createBrowserEnvironment } from "@kirknock/node-openxr-webgl/webgl2-engine.js";
@@ -74,9 +75,10 @@ class StandInFeed {
 }
 
 async function main(): Promise<void> {
-  createHeadlessGlesContext(resolveProfile());
-  const gl = createWebGL2Context();
-  const canvas = await createBrowserEnvironment(gl, SIZE, SIZE);
+  const env = xrEnv(process.env, xrEnvDebug(process.env));
+  createHeadlessGlesContext(resolveProfile(env), env);
+  const gl = createWebGL2Context(env.debug);
+  const canvas = await createBrowserEnvironment(gl, SIZE, SIZE, env);
   const glAny = gl as unknown as Record<string, (...args: unknown[]) => unknown> & Record<string, number>;
   const target = glAny.createTexture() as { name: number };
   glAny.bindTexture(glAny.TEXTURE_2D, target);
